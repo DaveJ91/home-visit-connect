@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home Visit Connect — Executive Biometric Telemetry</title>
+  <meta name="description" content="Garmin Connect-style biometric telemetry for surviving a weekend at home with Irish parents. Track SWYN velocity, MTBN, Body Battery, Stress, and Resting Heart Rate live." />
+  <meta property="og:title" content="Home Visit Connect — Executive Biometric Telemetry" />
+  <meta property="og:description" content="Live SWYN Counter, MTBN pace, Stress timeline, Body Battery drain, and Resting Heart Rate for going home to Mam &amp; Dad." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M16 5l10 19H6L16 5z' fill='rgba(52,213,208,0.22)' stroke='%2334d5d0' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M11 19h2.8l1.6-3.8 2 5.4 1.4-1.6H21' fill='none' stroke='%23ff7eb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Roboto+Mono:wght@400;500;600&family=Roboto:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --font-display: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-body: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* V02 Material 3 Light (Default) */
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-low: #f1f5f9;
+      --bg-surface-mid: #e2e8f0;
+      --border-hairline: #cbd5e1;
+      --border-subtle: #e2e8f0;
+
+      --ink-primary: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+
+      --navy: #0f172a;
+      --teal: #155e75;
+      --aqua: #34d5d0;
+      --aqua-soft: #d2f4f2;
+      --aqua-ink: #0e4a5c;
+      --rose: #ff7eb6;
+      --rose-text: #b82568;
+      --blush: #ffe4ef;
+      --blush-ink: #6b123b;
+
+      /* Garmin Biometric Accents */
+      --stress-rest: #0ea5e9;
+      --stress-low: #38bdf8;
+      --stress-med: #f59e0b;
+      --stress-high: #f97316;
+      --stress-peak: #e11d48;
+      --battery-line: #155e75;
+      --battery-fill: rgba(52, 213, 208, 0.22);
+      --hr-line: #e11d48;
+    }
+
+    body.dark-connect {
+      --bg-canvas: #0b1120;
+      --bg-surface: #131c2e;
+      --bg-surface-low: #1b263b;
+      --bg-surface-mid: #24324a;
+      --border-hairline: #2b3b56;
+      --border-subtle: #1e2d45;
+
+      --ink-primary: #f1f5f9;
+      --ink-secondary: #94a3b8;
+      --ink-muted: #64748b;
+
+      --navy: #060a14;
+      --teal: #34d5d0;
+      --aqua: #34d5d0;
+      --aqua-soft: rgba(52, 213, 208, 0.14);
+      --aqua-ink: #67e8e3;
+      --rose: #ff7eb6;
+      --rose-text: #ff7eb6;
+      --blush: rgba(255, 126, 182, 0.15);
+      --blush-ink: #ffb3d4;
+
+      --battery-line: #34d5d0;
+      --battery-fill: rgba(52, 213, 208, 0.16);
+      --hr-line: #ff7eb6;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-body);
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    h1, h2, h3, .font-display { font-family: var(--font-display); }
+    .font-mono-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .m3-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+    }
+    .m3-card:hover {
+      border-color: var(--teal);
+    }
+
+    .m3-well {
+      background: var(--bg-surface-low);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+    }
+
+    .m3-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .m3-chip:hover {
+      background: var(--bg-surface-low);
+      border-color: var(--teal);
+    }
+    .m3-chip:active {
+      transform: scale(0.97);
+    }
+    .m3-chip.active {
+      background: var(--aqua-soft);
+      border-color: var(--teal);
+      color: var(--aqua-ink);
+    }
+    .m3-chip.rose-tone {
+      background: var(--blush);
+      border-color: rgba(184, 37, 104, 0.28);
+      color: var(--blush-ink);
+    }
+    .m3-chip.rose-tone:hover {
+      filter: brightness(0.97);
+    }
+
+    .segmented-group {
+      display: inline-flex;
+      border: 1px solid var(--border-hairline);
+      border-radius: 9999px;
+      overflow: hidden;
+      background: var(--bg-surface);
+    }
+    .segmented-btn {
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border-hairline);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .segmented-btn:last-child { border-right: none; }
+    .segmented-btn.active {
+      background: var(--aqua-soft);
+      color: var(--aqua-ink);
+    }
+    .segmented-btn:hover:not(.active) {
+      background: var(--bg-surface-low);
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .nav-pill:hover { background: var(--bg-surface-low); color: var(--ink-primary); }
+    .nav-pill.active {
+      background: var(--navy);
+      color: #f8fafc;
+    }
+    body.dark-connect .nav-pill.active {
+      background: var(--aqua-soft);
+      color: var(--aqua);
+    }
+
+    .squircle-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #34d5d0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #ff7eb6;
+      box-shadow: 0 0 0 0 rgba(255, 126, 182, 0.7);
+      animation: pulse-ring 1.8s infinite;
+    }
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(255, 126, 182, 0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(255, 126, 182, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 126, 182, 0); }
+    }
+
+    .snackbar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+      border: 1px solid rgba(52, 213, 208, 0.3);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.24s ease;
+      max-width: 92vw;
+    }
+    .snackbar.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .bar-hover {
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      cursor: pointer;
+    }
+    .bar-hover:hover {
+      opacity: 0.82;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--bg-surface-mid);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .ring-arc {
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+
+  <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
+
+    <!-- V02 Midnight Navy Pill Top App Bar -->
+    <header class="bg-[#0f172a] text-slate-100 rounded-2xl px-4 sm:px-6 py-3.5 shadow-sm border border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-center shrink-0">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34d5d0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l8 15H4L12 3z" fill="rgba(52,213,208,0.16)" />
+            <path d="M8.5 14h2l1.2-2.8 1.6 4.1 1-1.3h1.5" stroke="#ff7eb6" stroke-width="1.8" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-display text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
+              Home Visit <span class="text-[#34d5d0]">Connect</span>
+            </h1>
+            <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#ff7eb6]/15 text-[#ff7eb6] border border-[#ff7eb6]/30">
+              <span class="pulse-dot"></span>
+              Live Sunday Visit
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 truncate mt-0.5">
+            Mam &amp; Dad Telemetry · Executive Biometrics · Synced via Epix Pro (Gen 2)
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="hidden lg:inline-flex items-center gap-1.5 text-xs text-slate-300 bg-slate-800/80 border border-slate-700 px-3 py-1.5 rounded-full font-mono-num">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d5d0" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+          </svg>
+          Visit elapsed: <strong id="visitClock" class="text-white font-semibold">04h 18m</strong>
+        </span>
+
+        <button id="shareSummaryBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-[#34d5d0]/15 hover:bg-[#34d5d0]/25 text-[#34d5d0] border border-[#34d5d0]/35 cursor-pointer transition">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          Copy debrief
+        </button>
+
+        <button id="themeToggle" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 cursor-pointer transition">
+          <svg id="themeIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d5d0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <span id="themeLabel">Connect Dark</span>
+        </button>
+
+        <button id="resetDemoBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-800/60 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/80 cursor-pointer transition" title="Reset live counters">
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Sub-header Navigation & Visit Period Segmented Control -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" aria-label="Dashboard sections">
+        <button class="nav-pill active" data-tab="overview">My Day Overview</button>
+        <button class="nav-pill" data-tab="jlr">JLR Exec &amp; Negativity</button>
+        <button class="nav-pill" data-tab="activities">Move IQ &amp; Badges</button>
+      </nav>
+
+      <div class="segmented-group" role="group" aria-label="Visit comparison period">
+        <button class="segmented-btn active" data-period="current">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+          This Visit
+        </button>
+        <button class="segmented-btn" data-period="easter">Easter '26</button>
+        <button class="segmented-btn" data-period="christmas">Christmas '25</button>
+      </div>
+    </div>
+
+    <!-- Under-the-Table Quick Logger (Interactive Control Strip) -->
+    <section class="m3-card p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="squircle-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d5d0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-semibold font-display leading-snug">Under-the-Table Quick Logger</div>
+          <div class="text-xs text-[var(--ink-secondary)]">Tap discreetly during dinner to update Stress, Body Battery, RHR, and Recovery Time live</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="m3-chip rose-tone" data-log="swyn">
+          <span>+1 "Sure would you not…"</span>
+        </button>
+        <button type="button" class="m3-chip" data-log="negativity">
+          <span>+1 Negative comment</span>
+        </button>
+        <button type="button" class="m3-chip" data-log="jlr">
+          <span>+1 JLR / car slander</span>
+        </button>
+        <button type="button" class="m3-chip" data-log="rip">
+          <span>+1 RIP.ie update</span>
+        </button>
+        <button type="button" class="m3-chip active" data-log="rest">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span>5-min bathroom escape</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 1: MY DAY OVERVIEW -->
+    <main id="tab-overview" class="space-y-5">
+
+      <!-- Top 4 Core KPI Tiles -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+        <!-- 1. SWYN Counter Ring -->
+        <article class="m3-card p-5 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-medium text-[var(--teal)]">Unsolicited advice</div>
+              <h2 class="text-base font-semibold mt-0.5">SWYN Counter</h2>
+            </div>
+            <span id="swynBadge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--blush)] text-[var(--blush-ink)]">280% of limit</span>
+          </div>
+
+          <div class="my-4 flex items-center gap-4">
+            <div class="relative w-24 h-24 shrink-0">
+              <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="var(--bg-surface-mid)" stroke-width="10" />
+                <circle id="swynRing" class="ring-arc" cx="50" cy="50" r="40" fill="none" stroke="#ff7eb6" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="22" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="swynValue" class="font-display text-2xl font-bold font-mono-num leading-none">14</span>
+                <span class="text-xs text-[var(--ink-secondary)] mt-0.5">/ 5 safe</span>
+              </div>
+            </div>
+            <div class="space-y-1.5 min-w-0">
+              <div class="text-xs text-[var(--ink-secondary)] leading-relaxed">
+                "Sure would you not…" interventions logged this visit.
+              </div>
+              <div class="text-xs font-mono-num font-medium text-[var(--ink-primary)]">
+                Velocity: <span id="swynRate" class="text-[var(--rose-text)]">3.3 / hr</span>
+              </div>
+              <div class="text-xs text-[var(--ink-muted)]">Streak: 18 consecutive visits</div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--ink-secondary)]">
+            <span>Top topic: Career &amp; moving home</span>
+            <span class="font-mono-num font-medium text-[var(--rose-text)]">High</span>
+          </div>
+        </article>
+
+        <!-- 2. MTBN (Mean Time Between Negativity) -->
+        <article class="m3-card p-5 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-medium text-[var(--teal)]">Negativity pace</div>
+              <h2 class="text-base font-semibold mt-0.5">MTBN</h2>
+            </div>
+            <span id="mtbnBadge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--blush)] text-[var(--blush-ink)]">Critical</span>
+          </div>
+
+          <div class="my-4">
+            <div class="flex items-baseline gap-1.5">
+              <span id="mtbnValue" class="font-display text-3xl font-bold font-mono-num">4:12</span>
+              <span class="text-xs text-[var(--ink-secondary)]">min / comment</span>
+            </div>
+            <div class="text-xs text-[var(--ink-secondary)] mt-1">
+              Mean Time Between Negativity · <strong id="negCount" class="font-mono-num text-[var(--ink-primary)]">21</strong> comments logged
+            </div>
+
+            <div class="mt-3.5 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-[var(--ink-secondary)]">Target threshold (&gt; 25:00)</span>
+                <span id="mtbnDelta" class="font-mono-num font-medium text-[var(--rose-text)]">-2:18 vs Easter</span>
+              </div>
+              <div class="progress-track">
+                <div id="mtbnBar" class="progress-fill" style="width: 83%; background: linear-gradient(90deg, #f59e0b, #e11d48);"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--ink-secondary)]">
+            <span>Includes "Ah, God love them…" pivots</span>
+            <span class="font-mono-num font-medium">P95: 1:40</span>
+          </div>
+        </article>
+
+        <!-- 3. Stress Level -->
+        <article class="m3-card p-5 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-medium text-[var(--teal)]">All-day biometric</div>
+              <h2 class="text-base font-semibold mt-0.5">Stress Level</h2>
+            </div>
+            <span id="stressStatusBadge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-600">High (76)</span>
+          </div>
+
+          <div class="my-4">
+            <div class="flex items-baseline justify-between">
+              <div class="flex items-baseline gap-1.5">
+                <span id="stressCurrent" class="font-display text-3xl font-bold font-mono-num">76</span>
+                <span class="text-xs text-[var(--ink-secondary)]">/ 100 avg</span>
+              </div>
+              <span class="text-xs font-mono-num text-[var(--ink-secondary)]">Peak: <strong id="stressPeak" class="text-[var(--ink-primary)]">96</strong></span>
+            </div>
+
+            <div class="mt-3.5">
+              <div class="flex h-2.5 rounded-full overflow-hidden gap-0.5">
+                <div id="segRest" style="width: 11%; background: var(--stress-rest);" title="Rest (0–25)"></div>
+                <div id="segLow" style="width: 18%; background: var(--stress-low);" title="Low (26–50)"></div>
+                <div id="segMed" style="width: 31%; background: var(--stress-med);" title="Medium (51–75)"></div>
+                <div id="segHigh" style="width: 40%; background: var(--stress-high);" title="High (76–100)"></div>
+              </div>
+              <div class="grid grid-cols-4 text-xs mt-2 gap-1 text-center font-mono-num">
+                <div><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--stress-rest)"></span><span id="pctRest">11%</span></div>
+                <div><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--stress-low)"></span><span id="pctLow">18%</span></div>
+                <div><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--stress-med)"></span><span id="pctMed">31%</span></div>
+                <div><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:var(--stress-high)"></span><span id="pctHigh">40%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--ink-secondary)]">
+            <span>Rest achieved: 28m total</span>
+            <span class="font-mono-num text-[var(--teal)]">Low recovery</span>
+          </div>
+        </article>
+
+        <!-- 4. Resting Heart Rate (RHR) -->
+        <article class="m3-card p-5 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-medium text-[var(--teal)]">Cardiac telemetry</div>
+              <h2 class="text-base font-semibold mt-0.5">Resting Heart Rate</h2>
+            </div>
+            <span id="hrDeltaBadge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--blush)] text-[var(--blush-ink)] font-mono-num">+22 bpm</span>
+          </div>
+
+          <div class="my-3">
+            <div class="flex items-baseline justify-between">
+              <div class="flex items-baseline gap-1.5">
+                <span id="rhrValue" class="font-display text-3xl font-bold font-mono-num">74</span>
+                <span class="text-xs text-[var(--ink-secondary)]">bpm</span>
+              </div>
+              <span class="text-xs text-[var(--ink-secondary)] font-mono-num">Now: <strong id="liveHrValue" class="text-[var(--rose-text)]">108 bpm</strong></span>
+            </div>
+
+            <div class="mt-2.5 h-14 w-full">
+              <svg id="hrSparkline" viewBox="0 0 240 56" class="w-full h-full overflow-visible" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="hrGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#e11d48" stop-opacity="0.28"/>
+                    <stop offset="100%" stop-color="#e11d48" stop-opacity="0.01"/>
+                  </linearGradient>
+                </defs>
+                <line x1="0" y1="44" x2="240" y2="44" stroke="var(--border-hairline)" stroke-dasharray="3 3" stroke-width="1"/>
+                <path id="hrArea" fill="url(#hrGrad)" d=""/>
+                <path id="hrPath" fill="none" stroke="var(--hr-line)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d=""/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--ink-secondary)]">
+            <span>Normal baseline: 52 bpm</span>
+            <span class="font-mono-num font-medium">Max: <span id="hrMax">148</span> bpm</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Secondary Garmin Performance Strip -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="m3-well p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs text-[var(--ink-secondary)]">Training Status</div>
+            <div id="trainingStatus" class="font-display text-base font-semibold mt-0.5 text-[var(--rose-text)]">Strained</div>
+          </div>
+          <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-[var(--blush)] text-[var(--blush-ink)]">High load</span>
+        </div>
+
+        <div class="m3-well p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs text-[var(--ink-secondary)]">Recovery Time</div>
+            <div class="font-display text-base font-semibold mt-0.5 font-mono-num"><span id="recoveryHours">68</span> hrs</div>
+          </div>
+          <span class="text-xs text-[var(--ink-muted)] text-right leading-tight">Until safe<br/>phone call</span>
+        </div>
+
+        <div class="m3-well p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs text-[var(--ink-secondary)]">HRV Status</div>
+            <div class="font-display text-base font-semibold mt-0.5 font-mono-num"><span id="hrvValue">34</span> ms</div>
+          </div>
+          <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600">Unbalanced</span>
+        </div>
+
+        <div class="m3-well p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs text-[var(--ink-secondary)]">Training Readiness</div>
+            <div class="font-display text-base font-semibold mt-0.5 font-mono-num"><span id="readinessValue">14</span> / 100</div>
+          </div>
+          <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-[var(--blush)] text-[var(--blush-ink)]">Poor</span>
+        </div>
+      </section>
+
+      <!-- Main Charts Row: General Stress Timeline + Body Battery Curve -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- General Stress Timeline -->
+        <article class="m3-card p-5 lg:col-span-7 flex flex-col justify-between">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+            <div>
+              <div class="text-xs font-medium text-[var(--teal)]">All-day timeline</div>
+              <h2 class="text-base font-semibold mt-0.5">General Stress Timeline</h2>
+            </div>
+            <div class="flex items-center gap-3 text-xs text-[var(--ink-secondary)]">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:var(--stress-rest)"></span>Rest</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:var(--stress-med)"></span>Medium</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:var(--stress-high)"></span>High</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:var(--stress-peak)"></span>Peak</span>
+            </div>
+          </div>
+
+          <div class="relative w-full">
+            <svg id="stressChart" viewBox="0 0 640 215" class="w-full h-auto block"></svg>
+          </div>
+
+          <div id="stressTooltipBox" class="mt-3 m3-well px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-[var(--ink-secondary)]">Hover or tap any bar to inspect a time interval</span>
+            <span id="stressInspectorVal" class="font-mono-num font-medium text-[var(--ink-primary)]">12:00 – 20:00 · 32 intervals</span>
+          </div>
+        </article>
+
+        <!-- Body Battery Curve -->
+        <article class="m3-card p-5 lg:col-span-5 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <div class="text-xs font-medium text-[var(--teal)]">Energy reserves</div>
+              <h2 class="text-base font-semibold mt-0.5">Body Battery™</h2>
+            </div>
+            <div class="text-right">
+              <div class="font-display text-2xl font-bold font-mono-num leading-none" id="bbCurrent">14</div>
+              <div class="text-xs text-[var(--ink-secondary)] mt-0.5">of 100</div>
+            </div>
+          </div>
+
+          <div class="relative w-full">
+            <svg id="bbChart" viewBox="0 0 420 190" class="w-full h-auto block"></svg>
+          </div>
+
+          <div class="mt-3 grid grid-cols-3 gap-2 text-center">
+            <div class="m3-well p-2.5">
+              <div class="text-xs text-[var(--ink-secondary)]">Arrival</div>
+              <div id="bbStart" class="font-mono-num text-sm font-semibold mt-0.5">88</div>
+            </div>
+            <div class="m3-well p-2.5">
+              <div class="text-xs text-[var(--ink-secondary)]">Charged</div>
+              <div id="bbCharged" class="font-mono-num text-sm font-semibold text-sky-500 mt-0.5">+3</div>
+            </div>
+            <div class="m3-well p-2.5">
+              <div class="text-xs text-[var(--ink-secondary)]">Drained</div>
+              <div id="bbDrained" class="font-mono-num text-sm font-semibold text-[var(--rose-text)] mt-0.5">-77</div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Bottom Row: Live Incident Feed + Heart Rate Zones & Long Goodbye Stopwatch -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- Live Event Feed -->
+        <article class="m3-card p-5 lg:col-span-7">
+          <div class="flex items-center justify-between gap-2 mb-3.5">
+            <div>
+              <div class="text-xs font-medium text-[var(--teal)]">Synced log</div>
+              <h2 class="text-base font-semibold mt-0.5">Live Visit Telemetry Feed</h2>
+            </div>
+            <span id="feedCountLabel" class="text-xs font-mono-num text-[var(--ink-secondary)]">6 recent events</span>
+          </div>
+
+          <div id="eventFeed" class="space-y-2.5"></div>
+        </article>
+
+        <!-- Right Column: HR Zones + Long Goodbye Stopwatch -->
+        <div class="lg:col-span-5 space-y-4">
+
+          <!-- Heart Rate Zones -->
+          <article class="m3-card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <div class="text-xs font-medium text-[var(--teal)]">Time in zones</div>
+                <h2 class="text-base font-semibold mt-0.5">Heart Rate Zones</h2>
+              </div>
+              <span class="text-xs font-mono-num text-[var(--ink-secondary)]">Intensity min: <strong id="intensityMin">138</strong> / 150</span>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="font-medium">Zone 5 · Maximum (140+ bpm)</span>
+                  <span class="font-mono-num text-[var(--ink-secondary)]">18m · JLR reliability debates</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width: 24%; background: #e11d48;"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="font-medium">Zone 4 · Threshold (125–139 bpm)</span>
+                  <span class="font-mono-num text-[var(--ink-secondary)]">41m · Career &amp; housing advice</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width: 54%; background: #f97316;"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="font-medium">Zone 3 · Aerobic (105–124 bpm)</span>
+                  <span class="font-mono-num text-[var(--ink-secondary)]">1h 19m · General kitchen table</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width: 78%; background: #f59e0b;"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="font-medium">Zone 2 · Easy (85–104 bpm)</span>
+                  <span class="font-mono-num text-[var(--ink-secondary)]">1h 32m · Tea &amp; RIP.ie briefing</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width: 86%; background: #34d5d0;"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="font-medium">Zone 1 · Rest (&lt; 85 bpm)</span>
+                  <span class="font-mono-num text-[var(--ink-secondary)]">28m · Bathroom &amp; shed escapes</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width: 22%; background: #0ea5e9;"></div></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- The Long Goodbye Stopwatch -->
+          <article class="m3-card p-5">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="text-xs font-medium text-[var(--teal)]">Exit cycle time</div>
+                <h2 class="text-base font-semibold mt-0.5">The "Long Goodbye" Timer</h2>
+              </div>
+              <span class="text-xs font-mono-num text-[var(--ink-secondary)]">PB: 34:12</span>
+            </div>
+
+            <div class="m3-well p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div id="goodbyeClock" class="font-display text-2xl font-bold font-mono-num">00:00:00</div>
+                <div id="goodbyeStage" class="text-xs text-[var(--teal)] font-medium mt-0.5">Ready — say "Right, we'll make a move"</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="goodbyeToggle" type="button" class="px-3.5 py-2 rounded-xl bg-[#0f172a] text-[#34d5d0] text-xs font-medium cursor-pointer hover:opacity-90 transition">
+                  Start exit
+                </button>
+                <button id="goodbyeLap" type="button" class="px-3 py-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-medium cursor-pointer hover:bg-[var(--bg-surface-low)] transition">
+                  Stage
+                </button>
+                <button id="goodbyeReset" type="button" class="px-2.5 py-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-secondary)] cursor-pointer hover:bg-[var(--bg-surface-low)] transition">
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1.5 mt-3 text-center">
+              <div class="stage-pill text-xs py-1.5 px-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-low)] text-[var(--ink-secondary)]" data-stage="0">Kitchen stand</div>
+              <div class="stage-pill text-xs py-1.5 px-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-low)] text-[var(--ink-secondary)]" data-stage="1">Hall coats</div>
+              <div class="stage-pill text-xs py-1.5 px-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-low)] text-[var(--ink-secondary)]" data-stage="2">Doorstep chat</div>
+              <div class="stage-pill text-xs py-1.5 px-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-low)] text-[var(--ink-secondary)]" data-stage="3">Car window</div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: JLR EXEC & NEGATIVITY -->
+    <main id="tab-jlr" class="hidden space-y-5">
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <article class="m3-card p-5">
+          <div class="text-xs font-medium text-[var(--teal)]">Automotive KPI</div>
+          <h2 class="text-base font-semibold mt-0.5">JLR Brand Slander</h2>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="jlrCount" class="font-display text-3xl font-bold font-mono-num">5</span>
+            <span class="text-xs text-[var(--ink-secondary)]">incidents this visit</span>
+          </div>
+          <p class="text-xs text-[var(--ink-secondary)] mt-2.5 leading-relaxed">
+            Includes unsolicited praise for "a sensible diesel Corolla that flies through the NCT" and stories about a cousin's 2011 electrics.
+          </p>
+        </article>
+
+        <article class="m3-card p-5">
+          <div class="text-xs font-medium text-[var(--teal)]">Role clarity</div>
+          <h2 class="text-base font-semibold mt-0.5">Job Comprehension</h2>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span class="font-display text-3xl font-bold font-mono-num">14%</span>
+            <span class="text-xs text-[var(--rose-text)] font-medium">Target: 80%</span>
+          </div>
+          <div class="progress-track mt-3"><div class="progress-fill" style="width: 14%; background: #ff7eb6;"></div></div>
+          <p class="text-xs text-[var(--ink-secondary)] mt-2.5 leading-relaxed">
+            Current explanation to Auntie Mary: <em>"He's high up in the cars over in England—something to do with the garages."</em>
+          </p>
+        </article>
+
+        <article class="m3-card p-5">
+          <div class="text-xs font-medium text-[var(--teal)]">Quality metric</div>
+          <h2 class="text-base font-semibold mt-0.5">Tea Refusal FTT</h2>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span class="font-display text-3xl font-bold font-mono-num text-[var(--rose-text)]">0.0%</span>
+            <span class="text-xs text-[var(--ink-secondary)]">First-Time-Through</span>
+          </div>
+          <div class="progress-track mt-3"><div class="progress-fill" style="width: 3%; background: #e11d48;"></div></div>
+          <p class="text-xs text-[var(--ink-secondary)] mt-2.5 leading-relaxed">
+            Zero "No thanks, I'm grand" refusals accepted before kettle escalation. 100% forced cup compliance.
+          </p>
+        </article>
+
+        <article class="m3-card p-5">
+          <div class="text-xs font-medium text-[var(--teal)]">Community briefing</div>
+          <h2 class="text-base font-semibold mt-0.5">RIP.ie Throughput</h2>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="ripCount" class="font-display text-3xl font-bold font-mono-num">7</span>
+            <span class="text-xs text-[var(--ink-secondary)]">notices reviewed</span>
+          </div>
+          <div class="mt-2.5 text-xs text-[var(--ink-secondary)] space-y-1">
+            <div class="flex justify-between"><span>Actually knew them</span><span class="font-mono-num font-medium">0 (0%)</span></div>
+            <div class="flex justify-between"><span>Uncle's neighbour's brother</span><span class="font-mono-num font-medium">7 (100%)</span></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <article class="m3-card p-5 lg:col-span-6">
+          <div class="text-xs font-medium text-[var(--teal)]">Target distribution</div>
+          <h2 class="text-base font-semibold mt-0.5 mb-4">Negativity Breakdown by Category</h2>
+          <div class="space-y-3.5 text-xs">
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="font-medium">Neighbours &amp; local gossip ("God love her, but…")</span>
+                <span class="font-mono-num font-semibold">36%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width: 36%; background: #0f172a;"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="font-medium">Extended family &amp; cousins' life choices</span>
+                <span class="font-mono-num font-semibold">24%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width: 24%; background: #155e75;"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="font-medium">JLR / EVs / "You can't beat a diesel Skoda"</span>
+                <span class="font-mono-num font-semibold">19%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width: 19%; background: #ff7eb6;"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="font-medium">RTÉ News, politicians &amp; price of everything</span>
+                <span class="font-mono-num font-semibold">13%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width: 13%; background: #f59e0b;"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="font-medium">Weather fatalism &amp; immersion / drafts</span>
+                <span class="font-mono-num font-semibold">8%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width: 8%; background: #34d5d0;"></div></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="m3-card p-5 lg:col-span-6 space-y-4">
+          <div>
+            <div class="text-xs font-medium text-[var(--teal)]">Escalation funnel</div>
+            <h2 class="text-base font-semibold mt-0.5 mb-3">Tea Offer Conversion Pipeline</h2>
+            <div class="space-y-2 text-xs">
+              <div class="m3-well px-3 py-2 flex items-center justify-between">
+                <span>Stage 1 · "Ah no, I'm grand thanks"</span>
+                <span class="font-mono-num font-medium text-[var(--ink-secondary)]">100% attempted</span>
+              </div>
+              <div class="m3-well px-3 py-2 flex items-center justify-between">
+                <span>Stage 2 · "Go on, you will — I'll stick it on"</span>
+                <span class="font-mono-num font-medium text-amber-600">0% drop-off</span>
+              </div>
+              <div class="m3-well px-3 py-2 flex items-center justify-between">
+                <span>Stage 3 · "Sure the kettle's boiled now anyway"</span>
+                <span class="font-mono-num font-medium text-[var(--rose-text)]">100% compliance</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[var(--border-subtle)]">
+            <div class="text-xs font-medium text-[var(--teal)] mb-2">Emergency topic deflections</div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="m3-chip" data-deflect="Ask Dad about the lawnmower blade">Ask Dad about the shed</button>
+              <button type="button" class="m3-chip" data-deflect="Mention the price of home heating oil">Mention heating oil</button>
+              <button type="button" class="m3-chip" data-deflect="Ask who won the junior B match">Ask about the local GAA</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- TAB 3: MOVE IQ & BADGES -->
+    <main id="tab-activities" class="hidden space-y-5">
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <article class="m3-card p-5 lg:col-span-7">
+          <div class="text-xs font-medium text-[var(--teal)]">Auto-detected sessions</div>
+          <h2 class="text-base font-semibold mt-0.5 mb-4">Move IQ™ Visit Activities</h2>
+          <div class="space-y-3">
+            <div class="m3-well p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="squircle-badge">01</div>
+                <div>
+                  <div class="text-sm font-semibold">Driveway Long Goodbye</div>
+                  <div class="text-xs text-[var(--ink-secondary)]">Zone 2 Standing · Engine idling · Frost exposure</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-4 text-xs font-mono-num">
+                <div><div class="text-[var(--ink-muted)]">Duration</div><div class="font-semibold">28m 14s</div></div>
+                <div><div class="text-[var(--ink-muted)]">Avg HR</div><div class="font-semibold text-[var(--rose-text)]">118 bpm</div></div>
+                <div><div class="text-[var(--ink-muted)]">Calories</div><div class="font-semibold">112 kcal</div></div>
+              </div>
+            </div>
+
+            <div class="m3-well p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="squircle-badge">02</div>
+                <div>
+                  <div class="text-sm font-semibold">Defending JLR Electrics to Dad</div>
+                  <div class="text-xs text-[var(--ink-secondary)]">Anaerobic Threshold · High Stress Spike</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-4 text-xs font-mono-num">
+                <div><div class="text-[var(--ink-muted)]">Duration</div><div class="font-semibold">14m 05s</div></div>
+                <div><div class="text-[var(--ink-muted)]">Peak HR</div><div class="font-semibold text-[var(--rose-text)]">148 bpm</div></div>
+                <div><div class="text-[var(--ink-muted)]">Load</div><div class="font-semibold">84</div></div>
+              </div>
+            </div>
+
+            <div class="m3-well p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="squircle-badge">03</div>
+                <div>
+                  <div class="text-sm font-semibold">Kitchen Table RIP.ie Briefing</div>
+                  <div class="text-xs text-[var(--ink-secondary)]">Endurance Nodding · Forced Tea Intake</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-4 text-xs font-mono-num">
+                <div><div class="text-[var(--ink-muted)]">Duration</div><div class="font-semibold">22m 40s</div></div>
+                <div><div class="text-[var(--ink-muted)]">Avg HR</div><div class="font-semibold">96 bpm</div></div>
+                <div><div class="text-[var(--ink-muted)]">Cups</div><div class="font-semibold">2</div></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="m3-card p-5 lg:col-span-5">
+          <div class="text-xs font-medium text-[var(--teal)]">Achievements</div>
+          <h2 class="text-base font-semibold mt-0.5 mb-4">Visit Badges Unlocked</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="m3-well p-3.5 space-y-1.5">
+              <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--teal)]">
+                <span class="w-6 h-6 rounded-lg bg-[#0f172a] text-[#34d5d0] inline-flex items-center justify-center font-mono-num">4×</span>
+                Iron Kettle
+              </div>
+              <p class="text-xs text-[var(--ink-secondary)] leading-relaxed">Consumed 4 consecutive cups of tea after declining each one.</p>
+            </div>
+
+            <div class="m3-well p-3.5 space-y-1.5">
+              <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--rose-text)]">
+                <span class="w-6 h-6 rounded-lg bg-[#0f172a] text-[#ff7eb6] inline-flex items-center justify-center font-mono-num">PR</span>
+                Bite Your Tongue
+              </div>
+              <p class="text-xs text-[var(--ink-secondary)] leading-relaxed">90-minute Sunday dinner with zero snappy replies logged.</p>
+            </div>
+
+            <div class="m3-well p-3.5 space-y-1.5">
+              <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--teal)]">
+                <span class="w-6 h-6 rounded-lg bg-[#0f172a] text-[#34d5d0] inline-flex items-center justify-center font-mono-num">25m</span>
+                Long Goodbye Ultra
+              </div>
+              <p class="text-xs text-[var(--ink-secondary)] leading-relaxed">Stood beside the car talking through the window for 25+ min.</p>
+            </div>
+
+            <div class="m3-well p-3.5 space-y-1.5">
+              <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--rose-text)]">
+                <span class="w-6 h-6 rounded-lg bg-[#0f172a] text-[#ff7eb6] inline-flex items-center justify-center font-mono-num">JLR</span>
+                "In the Garages"
+              </div>
+              <p class="text-xs text-[var(--ink-secondary)] leading-relaxed">Explained your executive role 3 times without clarifying anything.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="pt-2 pb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-muted)] border-t border-[var(--border-subtle)]">
+      <span>Home Visit Connect · Executive Biometric Telemetry</span>
+      <span class="font-mono-num">All metrics 100% scientifically plausible</span>
+    </footer>
+  </div>
+
+  <!-- M3 Snackbar -->
+  <div id="snackbar" class="snackbar" role="status" aria-live="polite">
+    <span class="w-2 h-2 rounded-full bg-[#34d5d0] shrink-0"></span>
+    <span id="snackbarText">Event logged</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "home_visit_connect_v1";
+
+    const PRESETS = {
+      current: {
+        swyn: 14,
+        negativity: 21,
+        jlr: 5,
+        rip: 7,
+        mtbnSeconds: 252,
+        rhr: 74,
+        liveHr: 108,
+        hrMax: 148,
+        bbStart: 88,
+        bbCurrent: 14,
+        bbCharged: 3,
+        bbDrained: 77,
+        recoveryHours: 68,
+        hrv: 34,
+        readiness: 14,
+        intensityMin: 138,
+        stressBars: [
+          { t: "12:00", v: 22 }, { t: "12:15", v: 34 }, { t: "12:30", v: 58 }, { t: "12:45", v: 72 },
+          { t: "13:00", v: 64 }, { t: "13:15", v: 81 }, { t: "13:30", v: 76 }, { t: "13:45", v: 88 },
+          { t: "14:00", v: 92 }, { t: "14:15", v: 84 }, { t: "14:30", v: 79 }, { t: "14:45", v: 21 },
+          { t: "15:00", v: 18 }, { t: "15:15", v: 61 }, { t: "15:30", v: 74 }, { t: "15:45", v: 89 },
+          { t: "16:00", v: 96 }, { t: "16:15", v: 87 }, { t: "16:30", v: 78 }, { t: "16:45", v: 82 },
+          { t: "17:00", v: 71 }, { t: "17:15", v: 65 }, { t: "17:30", v: 83 }, { t: "17:45", v: 91 },
+          { t: "18:00", v: 88 }, { t: "18:15", v: 94 }, { t: "18:30", v: 85 }, { t: "18:45", v: 24 },
+          { t: "19:00", v: 67 }, { t: "19:15", v: 79 }, { t: "19:30", v: 86 }, { t: "19:45", v: 77 }
+        ],
+        bbCurve: [88, 86, 82, 76, 72, 65, 60, 53, 46, 42, 39, 41, 42, 38, 33, 27, 22, 19, 17, 15, 14],
+        hrSeries: [64, 72, 85, 92, 88, 106, 98, 122, 134, 114, 76, 71, 95, 118, 148, 130, 112, 126, 138, 108],
+        events: [
+          { time: "19:42", tag: "SWYN", tone: "rose", quote: "\"Sure would you not move home and get a nice pensionable job?\"", impact: "Stress +9 · BB -6" },
+          { time: "19:18", tag: "JLR Slander", tone: "amber", quote: "\"Pat's cousin had fierce trouble with the electrics—can't beat a Toyota for the NCT.\"", impact: "HR 148 bpm · BB -5" },
+          { time: "18:50", tag: "Rest", tone: "sky", quote: "Brief 5-minute escape to check tyre pressure in the driveway.", impact: "Stress -18 · BB +2" },
+          { time: "18:14", tag: "Negativity", tone: "amber", quote: "\"She's a lovely girl, God love her, though she's let herself go something awful.\"", impact: "MTBN -0:22 · Stress +7" },
+          { time: "17:36", tag: "RIP.ie", tone: "teal", quote: "\"You wouldn't know him—his brother played minor with your uncle back in '84.\"", impact: "Stress +4 · BB -3" },
+          { time: "16:05", tag: "SWYN", tone: "rose", quote: "\"Sure would you not put a decent coat on? You're looking very pale.\"", impact: "Stress +8 · HR 132 bpm" }
+        ]
+      },
+      easter: {
+        swyn: 10,
+        negativity: 15,
+        jlr: 3,
+        rip: 5,
+        mtbnSeconds: 390,
+        rhr: 68,
+        liveHr: 94,
+        hrMax: 136,
+        bbStart: 92,
+        bbCurrent: 29,
+        bbCharged: 6,
+        bbDrained: 69,
+        recoveryHours: 48,
+        hrv: 42,
+        readiness: 31,
+        intensityMin: 104,
+        stressBars: [
+          { t: "12:00", v: 19 }, { t: "12:15", v: 28 }, { t: "12:30", v: 45 }, { t: "12:45", v: 61 },
+          { t: "13:00", v: 55 }, { t: "13:15", v: 68 }, { t: "13:30", v: 62 }, { t: "13:45", v: 74 },
+          { t: "14:00", v: 80 }, { t: "14:15", v: 71 }, { t: "14:30", v: 54 }, { t: "14:45", v: 20 },
+          { t: "15:00", v: 16 }, { t: "15:15", v: 49 }, { t: "15:30", v: 63 }, { t: "15:45", v: 77 },
+          { t: "16:00", v: 84 }, { t: "16:15", v: 72 }, { t: "16:30", v: 64 }, { t: "16:45", v: 59 },
+          { t: "17:00", v: 62 }, { t: "17:15", v: 51 }, { t: "17:30", v: 70 }, { t: "17:45", v: 78 },
+          { t: "18:00", v: 74 }, { t: "18:15", v: 68 }, { t: "18:30", v: 58 }, { t: "18:45", v: 22 },
+          { t: "19:00", v: 53 }, { t: "19:15", v: 64 }, { t: "19:30", v: 69 }, { t: "19:45", v: 60 }
+        ],
+        bbCurve: [92, 90, 88, 84, 80, 75, 72, 66, 61, 58, 56, 59, 60, 55, 50, 45, 41, 38, 35, 31, 29],
+        hrSeries: [60, 66, 74, 82, 79, 94, 88, 104, 118, 98, 70, 68, 86, 101, 136, 114, 96, 108, 115, 94],
+        events: [
+          { time: "18:30", tag: "SWYN", tone: "rose", quote: "\"Sure would you not get a haircut before the summer?\"", impact: "Stress +7 · BB -5" },
+          { time: "16:12", tag: "JLR Slander", tone: "amber", quote: "\"Are they still making them over there? Sure Brexit ruined everything.\"", impact: "HR 136 bpm · BB -4" },
+          { time: "14:45", tag: "Rest", tone: "sky", quote: "Walked to the shop for milk to buy 15 minutes of peace.", impact: "Stress -15 · BB +4" }
+        ]
+      },
+      christmas: {
+        swyn: 22,
+        negativity: 34,
+        jlr: 9,
+        rip: 14,
+        mtbnSeconds: 185,
+        rhr: 79,
+        liveHr: 121,
+        hrMax: 156,
+        bbStart: 85,
+        bbCurrent: 5,
+        bbCharged: 1,
+        bbDrained: 81,
+        recoveryHours: 96,
+        hrv: 26,
+        readiness: 5,
+        intensityMin: 186,
+        stressBars: [
+          { t: "12:00", v: 35 }, { t: "12:15", v: 52 }, { t: "12:30", v: 74 }, { t: "12:45", v: 83 },
+          { t: "13:00", v: 86 }, { t: "13:15", v: 91 }, { t: "13:30", v: 89 }, { t: "13:45", v: 94 },
+          { t: "14:00", v: 97 }, { t: "14:15", v: 95 }, { t: "14:30", v: 88 }, { t: "14:45", v: 84 },
+          { t: "15:00", v: 79 }, { t: "15:15", v: 86 }, { t: "15:30", v: 92 }, { t: "15:45", v: 96 },
+          { t: "16:00", v: 98 }, { t: "16:15", v: 93 }, { t: "16:30", v: 87 }, { t: "16:45", v: 90 },
+          { t: "17:00", v: 84 }, { t: "17:15", v: 81 }, { t: "17:30", v: 92 }, { t: "17:45", v: 95 },
+          { t: "18:00", v: 97 }, { t: "18:15", v: 94 }, { t: "18:30", v: 91 }, { t: "18:45", v: 78 },
+          { t: "19:00", v: 88 }, { t: "19:15", v: 93 }, { t: "19:30", v: 96 }, { t: "19:45", v: 92 }
+        ],
+        bbCurve: [85, 79, 71, 63, 55, 47, 40, 33, 27, 22, 18, 15, 13, 11, 9, 8, 7, 6, 5, 5, 5],
+        hrSeries: [72, 84, 96, 108, 114, 126, 122, 138, 149, 134, 118, 112, 128, 144, 156, 142, 130, 141, 148, 121],
+        events: [
+          { time: "19:30", tag: "SWYN", tone: "rose", quote: "\"Sure would you not stay another two nights? You're only in the door.\"", impact: "Stress +10 · BB at floor (5)" },
+          { time: "16:00", tag: "JLR Slander", tone: "amber", quote: "\"Can you not get your father a discount on a nice little hybrid Corolla?\"", impact: "HR 156 bpm · Recovery +8h" },
+          { time: "14:00", tag: "Negativity", tone: "amber", quote: "\"Half the parish has gone mad with the extensions—no taste at all.\"", impact: "MTBN 3:05 · Overreaching" }
+        ]
+      }
+    };
+
+    const QUOTE_BANK = {
+      swyn: [
+        "\"Sure would you not look at buying a bit of land out near us?\"",
+        "\"Sure would you not slow down? You'll burn yourself out over there.\"",
+        "\"Sure would you not wear a heavier jacket? There's an awful chill.\"",
+        "\"Sure would you not eat another plate of spuds? You're skin and bone.\"",
+        "\"Sure would you not switch to a diesel? Much handier for the long spins.\""
+      ],
+      negativity: [
+        "\"He's a grand fella, God love him, though he hasn't a clue what he's at.\"",
+        "\"Did you see the state of the hedge across the road? Disgraceful.\"",
+        "\"You wouldn't put a dog out in this weather—whole week ruined.\"",
+        "\"All money and no sense, that crowd down the lane.\"",
+        "\"RTÉ is gone completely to the dogs—nothing worth watching.\""
+      ],
+      jlr: [
+        "\"A neighbour's cousin had a Range Rover in 2011—fierce trouble with the electrics.\"",
+        "\"What is it you actually do at JLR again? Is it the garages or the sales?\"",
+        "\"You'd be far better off with a Skoda Octavia—flies through the NCT.\"",
+        "\"Those electric yolks will leave you stranded in the middle of Laois.\""
+      ],
+      rip: [
+        "\"Did you hear who died? You wouldn't know him—his aunt lived near the creamery.\"",
+        "\"Passed away suddenly—only 89, no age at all these days.\"",
+        "\"Massive funeral expected, your father's going to the removal tonight.\""
+      ],
+      rest: [
+        "5-minute tactical bathroom break—scrolled Garmin Connect in silence.",
+        "Stepped outside to 'check the boot' for 4 glorious quiet minutes.",
+        "Pretended to take a work call in the hallway. Heart rate recovering."
+      ]
+    };
+
+    let currentPeriod = "current";
+    let quoteIdx = { swyn: 0, negativity: 0, jlr: 0, rip: 0, rest: 0 };
+
+    function clonePreset(key) {
+      return JSON.parse(JSON.stringify(PRESETS[key]));
+    }
+
+    function loadInitialState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.swyn !== undefined && Array.isArray(parsed.stressBars)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return clonePreset("current");
+    }
+
+    function persistState() {
+      if (currentPeriod !== "current") return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    let state = loadInitialState();
+
+    function formatMMSS(sec) {
+      const s = Math.max(45, Math.round(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${String(r).padStart(2, "0")}`;
+    }
+
+    function stressColor(v) {
+      if (v <= 25) return "var(--stress-rest)";
+      if (v <= 50) return "var(--stress-low)";
+      if (v <= 75) return "var(--stress-med)";
+      if (v <= 89) return "var(--stress-high)";
+      return "var(--stress-peak)";
+    }
+
+    function stressLabel(v) {
+      if (v <= 25) return "Rest";
+      if (v <= 50) return "Low";
+      if (v <= 75) return "Medium";
+      if (v <= 89) return "High";
+      return "Peak";
+    }
+
+    function nowTimeStr() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function renderAll() {
+      const swynPct = Math.round((state.swyn / 5) * 100);
+      document.getElementById("swynValue").textContent = state.swyn;
+      document.getElementById("swynBadge").textContent = `${swynPct}% of limit`;
+      document.getElementById("swynRate").textContent = `${(state.swyn / 4.3).toFixed(1)} / hr`;
+      const circ = 251.2;
+      const fillRatio = Math.min(1, state.swyn / 16);
+      document.getElementById("swynRing").style.strokeDashoffset = (circ * (1 - fillRatio)).toFixed(1);
+
+      document.getElementById("mtbnValue").textContent = formatMMSS(state.mtbnSeconds);
+      document.getElementById("negCount").textContent = state.negativity;
+      const mtbnRatio = Math.min(100, Math.max(18, Math.round((1 - state.mtbnSeconds / 1500) * 100)));
+      document.getElementById("mtbnBar").style.width = `${mtbnRatio}%`;
+      const mtbnBadge = document.getElementById("mtbnBadge");
+      mtbnBadge.textContent = state.mtbnSeconds < 240 ? "Severe" : state.mtbnSeconds < 340 ? "Critical" : "Elevated";
+
+      const bars = state.stressBars;
+      const avgStress = Math.round(bars.reduce((a, b) => a + b.v, 0) / bars.length);
+      const peakStress = Math.max(...bars.map(b => b.v));
+      document.getElementById("stressCurrent").textContent = avgStress;
+      document.getElementById("stressPeak").textContent = peakStress;
+      document.getElementById("stressStatusBadge").textContent = `${stressLabel(avgStress)} (${avgStress})`;
+
+      const cRest = bars.filter(b => b.v <= 25).length;
+      const cLow = bars.filter(b => b.v > 25 && b.v <= 50).length;
+      const cMed = bars.filter(b => b.v > 50 && b.v <= 75).length;
+      const pRest = Math.round((cRest / bars.length) * 100);
+      const pLow = Math.round((cLow / bars.length) * 100);
+      const pMed = Math.round((cMed / bars.length) * 100);
+      const pHigh = Math.max(0, 100 - pRest - pLow - pMed);
+
+      document.getElementById("segRest").style.width = `${pRest}%`;
+      document.getElementById("segLow").style.width = `${pLow}%`;
+      document.getElementById("segMed").style.width = `${pMed}%`;
+      document.getElementById("segHigh").style.width = `${pHigh}%`;
+      document.getElementById("pctRest").textContent = `${pRest}%`;
+      document.getElementById("pctLow").textContent = `${pLow}%`;
+      document.getElementById("pctMed").textContent = `${pMed}%`;
+      document.getElementById("pctHigh").textContent = `${pHigh}%`;
+
+      document.getElementById("rhrValue").textContent = state.rhr;
+      document.getElementById("liveHrValue").textContent = `${state.liveHr} bpm`;
+      document.getElementById("hrMax").textContent = state.hrMax;
+      document.getElementById("hrDeltaBadge").textContent = `+${state.rhr - 52} bpm`;
+      renderHrSparkline();
+
+      const statusEl = document.getElementById("trainingStatus");
+      statusEl.textContent = state.swyn >= 18 || state.bbCurrent <= 8 ? "Overreaching" : state.swyn >= 11 ? "Strained" : "Unproductive";
+      document.getElementById("recoveryHours").textContent = state.recoveryHours;
+      document.getElementById("hrvValue").textContent = state.hrv;
+      document.getElementById("readinessValue").textContent = state.readiness;
+      document.getElementById("intensityMin").textContent = state.intensityMin;
+
+      document.getElementById("bbCurrent").textContent = state.bbCurrent;
+      document.getElementById("bbStart").textContent = state.bbStart;
+      document.getElementById("bbCharged").textContent = `+${state.bbCharged}`;
+      document.getElementById("bbDrained").textContent = `-${state.bbDrained}`;
+
+      document.getElementById("jlrCount").textContent = state.jlr;
+      document.getElementById("ripCount").textContent = state.rip;
+
+      renderStressChart();
+      renderBodyBatteryChart();
+      renderEventFeed();
+    }
+
+    function renderHrSparkline() {
+      const pts = state.hrSeries;
+      const w = 240, h = 56, minV = 50, maxV = 165;
+      const step = w / (pts.length - 1);
+      const coords = pts.map((v, i) => {
+        const x = +(i * step).toFixed(1);
+        const y = +(h - ((v - minV) / (maxV - minV)) * (h - 8) - 4).toFixed(1);
+        return [x, y];
+      });
+      const dLine = coords.map((p, i) => `${i === 0 ? "M" : "L"}${p[0]},${p[1]}`).join(" ");
+      const dArea = `${dLine} L${w},${h} L0,${h} Z`;
+      document.getElementById("hrPath").setAttribute("d", dLine);
+      document.getElementById("hrArea").setAttribute("d", dArea);
+    }
+
+    function renderStressChart() {
+      const svg = document.getElementById("stressChart");
+      const bars = state.stressBars;
+      const W = 640, H = 215;
+      const padL = 34, padR = 10, padT = 14, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const barGap = 4;
+      const barW = Math.max(6, (plotW - barGap * (bars.length - 1)) / bars.length);
+
+      let html = "";
+      [0, 25, 50, 75, 100].forEach(val => {
+        const y = padT + plotH - (val / 100) * plotH;
+        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border-subtle)" stroke-width="1" stroke-dasharray="${val === 0 ? '' : '3 3'}" />`;
+        html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--ink-muted)" font-family="var(--font-mono)">${val}</text>`;
+      });
+
+      bars.forEach((b, i) => {
+        const x = padL + i * (barW + barGap);
+        const bh = Math.max(4, (b.v / 100) * plotH);
+        const y = padT + plotH - bh;
+        const fill = stressColor(b.v);
+        html += `<rect class="bar-hover" data-idx="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${fill}" />`;
+        if (i % 4 === 0 || i === bars.length - 1) {
+          html += `<text x="${(x + barW / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--ink-muted)" font-family="var(--font-mono)">${b.t}</text>`;
+        }
+      });
+
+      svg.innerHTML = html;
+
+      svg.querySelectorAll(".bar-hover").forEach(rect => {
+        const showInfo = () => {
+          const idx = Number(rect.dataset.idx);
+          const item = state.stressBars[idx];
+          document.getElementById("stressInspectorVal").textContent =
+            `${item.t} · Stress ${item.v} / 100 (${stressLabel(item.v)})`;
+        };
+        rect.addEventListener("mouseenter", showInfo);
+        rect.addEventListener("click", showInfo);
+      });
+    }
+
+    function renderBodyBatteryChart() {
+      const svg = document.getElementById("bbChart");
+      const pts = state.bbCurve;
+      const W = 420, H = 190;
+      const padL = 32, padR = 14, padT = 14, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const step = plotW / (pts.length - 1);
+
+      let html = "";
+      [0, 25, 50, 75, 100].forEach(val => {
+        const y = padT + plotH - (val / 100) * plotH;
+        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border-subtle)" stroke-width="1" stroke-dasharray="${val === 0 ? '' : '3 3'}" />`;
+        html += `<text x="${padL - 7}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--ink-muted)" font-family="var(--font-mono)">${val}</text>`;
+      });
+
+      const coords = pts.map((v, i) => [
+        +(padL + i * step).toFixed(1),
+        +(padT + plotH - (v / 100) * plotH).toFixed(1)
+      ]);
+      const dLine = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c[0]},${c[1]}`).join(" ");
+      const baseY = padT + plotH;
+      const dArea = `${dLine} L${coords[coords.length - 1][0]},${baseY} L${coords[0][0]},${baseY} Z`;
+
+      html += `<path d="${dArea}" fill="var(--battery-fill)" />`;
+      html += `<path d="${dLine}" fill="none" stroke="var(--battery-line)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />`;
+
+      const first = coords[0];
+      const last = coords[coords.length - 1];
+      html += `<circle cx="${first[0]}" cy="${first[1]}" r="4.5" fill="var(--battery-line)" stroke="var(--bg-surface)" stroke-width="2" />`;
+      html += `<circle cx="${last[0]}" cy="${last[1]}" r="5" fill="#ff7eb6" stroke="var(--bg-surface)" stroke-width="2" />`;
+
+      const labels = ["12:00", "14:00", "16:00", "18:00", "Now"];
+      labels.forEach((lbl, idx) => {
+        const x = padL + (idx / (labels.length - 1)) * plotW;
+        html += `<text x="${x.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="11" fill="var(--ink-muted)" font-family="var(--font-mono)">${lbl}</text>`;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function renderEventFeed() {
+      const container = document.getElementById("eventFeed");
+      document.getElementById("feedCountLabel").textContent = `${state.events.length} recent events`;
+
+      const toneClass = {
+        rose: "bg-[var(--blush)] text-[var(--blush-ink)]",
+        amber: "bg-amber-500/15 text-amber-700",
+        teal: "bg-[var(--aqua-soft)] text-[var(--aqua-ink)]",
+        sky: "bg-sky-500/15 text-sky-700"
+      };
+
+      container.innerHTML = state.events.slice(0, 7).map(ev => `
+        <div class="m3-well p-3 flex items-start justify-between gap-3">
+          <div class="min-w-0 space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono-num text-xs text-[var(--ink-muted)]">${ev.time}</span>
+              <span class="text-xs font-medium px-2 py-0.5 rounded-md ${toneClass[ev.tone] || toneClass.teal}">${ev.tag}</span>
+            </div>
+            <p class="text-sm text-[var(--ink-primary)] leading-snug">${ev.quote}</p>
+          </div>
+          <span class="text-xs font-mono-num text-[var(--ink-secondary)] shrink-0 text-right">${ev.impact}</span>
+        </div>
+      `).join("");
+    }
+
+    let snackTimer = null;
+    function showSnackbar(msg) {
+      const el = document.getElementById("snackbar");
+      document.getElementById("snackbarText").textContent = msg;
+      el.classList.add("show");
+      clearTimeout(snackTimer);
+      snackTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function logEvent(type) {
+      const quotes = QUOTE_BANK[type];
+      const quote = quotes[quoteIdx[type] % quotes.length];
+      quoteIdx[type]++;
+      const tStr = nowTimeStr();
+
+      if (type === "swyn") {
+        state.swyn += 1;
+        state.bbCurrent = Math.max(5, state.bbCurrent - 5);
+        state.bbDrained += 5;
+        state.liveHr = Math.min(162, state.liveHr + 6);
+        state.hrMax = Math.max(state.hrMax, state.liveHr);
+        state.rhr = Math.min(86, state.rhr + 1);
+        state.recoveryHours += 4;
+        state.readiness = Math.max(1, state.readiness - 2);
+        state.intensityMin += 4;
+        pushStressPoint(Math.min(99, 86 + Math.floor(Math.random() * 13)), tStr);
+        pushCurvePoints();
+        state.events.unshift({ time: tStr, tag: "SWYN", tone: "rose", quote, impact: "Stress +9 · BB -5" });
+        showSnackbar("Logged SWYN — Body Battery -5, Recovery +4h");
+      } else if (type === "negativity") {
+        state.negativity += 1;
+        state.mtbnSeconds = Math.max(75, state.mtbnSeconds - 14);
+        state.bbCurrent = Math.max(5, state.bbCurrent - 4);
+        state.bbDrained += 4;
+        state.liveHr = Math.min(158, state.liveHr + 4);
+        state.recoveryHours += 3;
+        state.hrv = Math.max(18, state.hrv - 1);
+        state.intensityMin += 3;
+        pushStressPoint(Math.min(97, 80 + Math.floor(Math.random() * 14)), tStr);
+        pushCurvePoints();
+        state.events.unshift({ time: tStr, tag: "Negativity", tone: "amber", quote, impact: "MTBN dropped · BB -4" });
+        showSnackbar("Negative comment logged — MTBN pace accelerated");
+      } else if (type === "jlr") {
+        state.jlr += 1;
+        state.negativity += 1;
+        state.mtbnSeconds = Math.max(75, state.mtbnSeconds - 16);
+        state.bbCurrent = Math.max(5, state.bbCurrent - 6);
+        state.bbDrained += 6;
+        state.liveHr = Math.min(165, state.liveHr + 9);
+        state.hrMax = Math.max(state.hrMax, state.liveHr);
+        state.recoveryHours += 6;
+        state.hrv = Math.max(18, state.hrv - 2);
+        state.intensityMin += 6;
+        pushStressPoint(Math.min(99, 90 + Math.floor(Math.random() * 9)), tStr);
+        pushCurvePoints();
+        state.events.unshift({ time: tStr, tag: "JLR Slander", tone: "rose", quote, impact: `HR ${state.liveHr} bpm · BB -6` });
+        showSnackbar("JLR slander logged — Heart rate spiked!");
+      } else if (type === "rip") {
+        state.rip += 1;
+        state.bbCurrent = Math.max(5, state.bbCurrent - 3);
+        state.bbDrained += 3;
+        state.liveHr = Math.min(150, state.liveHr + 2);
+        state.recoveryHours += 2;
+        pushStressPoint(66 + Math.floor(Math.random() * 14), tStr);
+        pushCurvePoints();
+        state.events.unshift({ time: tStr, tag: "RIP.ie", tone: "teal", quote, impact: "Stress +4 · BB -3" });
+        showSnackbar("RIP.ie briefing logged (never met them)");
+      } else if (type === "rest") {
+        state.bbCurrent = Math.min(95, state.bbCurrent + 4);
+        state.bbCharged += 4;
+        state.liveHr = Math.max(58, state.liveHr - 14);
+        state.recoveryHours = Math.max(12, state.recoveryHours - 3);
+        state.readiness = Math.min(95, state.readiness + 3);
+        pushStressPoint(14 + Math.floor(Math.random() * 9), tStr);
+        pushCurvePoints();
+        state.events.unshift({ time: tStr, tag: "Rest", tone: "sky", quote, impact: "Stress -18 · BB +4" });
+        showSnackbar("5-min escape logged — rare blue Rest bar recorded");
+      }
+
+      persistState();
+      renderAll();
+    }
+
+    function pushStressPoint(val, label) {
+      state.stressBars.shift();
+      state.stressBars.push({ t: label, v: val });
+    }
+
+    function pushCurvePoints() {
+      state.bbCurve.shift();
+      state.bbCurve.push(state.bbCurrent);
+      state.hrSeries.shift();
+      state.hrSeries.push(state.liveHr);
+    }
+
+    // Tabs
+    document.querySelectorAll(".nav-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["overview", "jlr", "activities"].forEach(id => {
+          document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== target);
+        });
+      });
+    });
+
+    // Period Segmented Buttons
+    document.querySelectorAll(".segmented-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".segmented-btn").forEach(b => {
+          b.classList.remove("active");
+          const check = b.querySelector("svg");
+          if (check) check.remove();
+        });
+        btn.classList.add("active");
+        btn.insertAdjacentHTML("afterbegin", '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>');
+        currentPeriod = btn.dataset.period;
+        state = currentPeriod === "current" ? loadInitialState() : clonePreset(currentPeriod);
+        renderAll();
+        showSnackbar(`Loaded ${btn.textContent.trim()} telemetry`);
+      });
+    });
+
+    // Quick Logger listeners
+    document.querySelectorAll("[data-log]").forEach(btn => {
+      btn.addEventListener("click", () => logEvent(btn.dataset.log));
+    });
+
+    // Deflection buttons
+    document.querySelectorAll("[data-deflect]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.liveHr = Math.max(64, state.liveHr - 6);
+        pushStressPoint(38, nowTimeStr());
+        pushCurvePoints();
+        state.events.unshift({
+          time: nowTimeStr(),
+          tag: "Deflection",
+          tone: "teal",
+          quote: `Deployed deflection: ${btn.dataset.deflect}.`,
+          impact: "Heat redirected · HR -6"
+        });
+        persistState();
+        renderAll();
+        showSnackbar(`Deflection deployed: ${btn.dataset.deflect}`);
+      });
+    });
+
+    // Copy WhatsApp Debrief
+    document.getElementById("shareSummaryBtn").addEventListener("click", async () => {
+      const avgStress = Math.round(state.stressBars.reduce((a, b) => a + b.v, 0) / state.stressBars.length);
+      const status = document.getElementById("trainingStatus").textContent;
+      const text = [
+        `Home Visit Connect — Post-Visit Debrief`,
+        `• SWYN ("Sure would you not…"): ${state.swyn} (${Math.round((state.swyn / 5) * 100)}% of safe limit)`,
+        `• MTBN (Negativity Pace): ${formatMMSS(state.mtbnSeconds)} / comment (${state.negativity} total)`,
+        `• Avg Stress: ${avgStress}/100 · Body Battery: ${state.bbCurrent}/100`,
+        `• Resting HR: ${state.rhr} bpm (+${state.rhr - 52} vs baseline) · Peak: ${state.hrMax} bpm`,
+        `• JLR Brand Slander: ${state.jlr} · RIP.ie Updates: ${state.rip}`,
+        `• Training Status: ${status} · Recovery Needed: ${state.recoveryHours} hrs`
+      ].join("\n");
+
+      try {
+        await navigator.clipboard.writeText(text);
+        showSnackbar("WhatsApp debrief copied to clipboard");
+      } catch (e) {
+        showSnackbar("Debrief ready — copy from console or share URL");
+      }
+    });
+
+    // Theme toggle
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark-connect");
+      document.getElementById("themeLabel").textContent = isDark ? "V02 Light" : "Connect Dark";
+      showSnackbar(isDark ? "Switched to Garmin Connect Dark view" : "Switched to V02 Material 3 Light view");
+    });
+
+    // Reset
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state = clonePreset(currentPeriod);
+      renderAll();
+      showSnackbar("Counters reset to baseline");
+    });
+
+    // Long Goodbye Stopwatch
+    const GOODBYE_STAGES = [
+      "Stage 1: Kitchen table stand-up (\"Right, we'll head off\")",
+      "Stage 2: Hallway coat chat (new topic unlocked)",
+      "Stage 3: Front doorstep second wind (freezing draft)",
+      "Stage 4: Car window leaning — engine idling"
+    ];
+    let gbRunning = false;
+    let gbSeconds = 0;
+    let gbStage = 0;
+    let gbTimer = null;
+
+    function updateGoodbyeUI() {
+      const hrs = String(Math.floor(gbSeconds / 3600)).padStart(2, "0");
+      const mins = String(Math.floor((gbSeconds % 3600) / 60)).padStart(2, "0");
+      const secs = String(gbSeconds % 60).padStart(2, "0");
+      document.getElementById("goodbyeClock").textContent = `${hrs}:${mins}:${secs}`;
+      document.getElementById("goodbyeStage").textContent = gbRunning || gbSeconds > 0
+        ? GOODBYE_STAGES[gbStage]
+        : 'Ready — say "Right, we\'ll make a move"';
+
+      document.querySelectorAll(".stage-pill").forEach(pill => {
+        const idx = Number(pill.dataset.stage);
+        const active = (gbRunning || gbSeconds > 0) && idx <= gbStage;
+        pill.style.background = active ? "var(--aqua-soft)" : "var(--bg-surface-low)";
+        pill.style.color = active ? "var(--aqua-ink)" : "var(--ink-secondary)";
+        pill.style.borderColor = active ? "var(--teal)" : "var(--border-subtle)";
+      });
+    }
+
+    document.getElementById("goodbyeToggle").addEventListener("click", () => {
+      gbRunning = !gbRunning;
+      document.getElementById("goodbyeToggle").textContent = gbRunning ? "Pause" : "Resume";
+      if (gbRunning) {
+        gbTimer = setInterval(() => { gbSeconds++; updateGoodbyeUI(); }, 1000);
+        showSnackbar("Long Goodbye started — good luck reaching the gate");
+      } else {
+        clearInterval(gbTimer);
+      }
+      updateGoodbyeUI();
+    });
+
+    document.getElementById("goodbyeLap").addEventListener("click", () => {
+      if (!gbRunning && gbSeconds === 0) {
+        gbRunning = true;
+        document.getElementById("goodbyeToggle").textContent = "Pause";
+        gbTimer = setInterval(() => { gbSeconds++; updateGoodbyeUI(); }, 1000);
+      } else {
+        gbStage = (gbStage + 1) % GOODBYE_STAGES.length;
+      }
+      updateGoodbyeUI();
+      showSnackbar(GOODBYE_STAGES[gbStage]);
+    });
+
+    document.getElementById("goodbyeReset").addEventListener("click", () => {
+      clearInterval(gbTimer);
+      gbRunning = false;
+      gbSeconds = 0;
+      gbStage = 0;
+      document.getElementById("goodbyeToggle").textContent = "Start exit";
+      updateGoodbyeUI();
+    });
+
+    renderAll();
+    updateGoodbyeUI();
+  </script>
+</body>
+</html>
